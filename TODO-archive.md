@@ -3,6 +3,10 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Fjern minimatch-overriden (#551)** ([plan](docs/plans/archive/2026-11-28-fjern-minimatch-override.md))
+  - **Problem:** issue #551 (`override-watch`). Overriden `minimatch: ^11.0.1` (GHSA-g3hv-75wg-m249) var overflødig etter Dependabot-bumpen 2026-11-28 til `typescript-eslint` 8.73.0, siden ingen pakke krevde `^10` lenger. Den låste også minimatch på 11.0.2, under eslints eget krav `^11.0.5`. Det ventede 8.74.0 var ikke nødvendig.
+  - **Tiltak:** `overrides.minimatch` er fjernet. Lockfila gir minimatch 11.0.9 (utgitt 2026-11-16, utenfor cooldown) og `@isaacs/nonrecursive-glob-match` 1.1.0. Jobben `minimatch-override` er slettet fra `blocked-upgrades-watch.yml`. Commiten har `Closes #551`.
+
 - [x] **Bildeutsnitt i admin: deaktiver X/Y-slidere uten effekt** ([plan](docs/plans/archive/2026-11-22-bildeutsnitt-deaktiver-uvirksomme-slidere.md)) ([spec](docs/designs/archive/2026-11-22-bildeutsnitt-deaktiver-uvirksomme-slidere.md))
   - **Problem:** ved zoom 1,0 flytter X/Y bare langs aksen der bildet stikker utenfor rammen (`object-cover`). Sliderne så aktive ut uten å gjøre noe, og det opplevdes som en bug (eier, 2026-11-22).
   - **Tiltak:** ren regel `getCropAxisMovability` (1 % toleranse, zoom > 1 gir begge akser, ukjent størrelse gir aktive akser). `bindCropSliderAvailability` deaktiverer slider og −/+ og viser et hint koblet med `aria-describedby`. Beregnes live ved zoom, bilde-load og lastefeil, og galleri kaller refresh etter vellykket bytte av forsidebilde/fellesbilde. Gjelder galleri og tannleger. Verdier bevares.
