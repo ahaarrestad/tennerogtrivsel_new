@@ -11,3 +11,7 @@
 - [~] **Audit trail for admin-panelet** — *forkastet 2026-07-08* ([plan](docs/superpowers/plans/2026-05-14-endringslogg-admin.md)) ([spec](docs/superpowers/specs/2026-05-14-endringslogg-admin-design.md))
   - Logg hvem som gjør hvilke endringer når, i eget Google Sheets-ark synlig som fane i admin-UI
   - **Begrunnelse:** Bruker ønsker ikke å gjennomføre denne.
+
+- [~] **Dev-Test-Prod miljø oppsett** — *forkastet 2026-10-23* ([plan](docs/plans/2026-02-27-dev-test-prod.md))
+  - Push til main → test, manuell dispatch → prod, Drive-oppdatering → prod; `workflow_dispatch`-input for miljøvalg og GitHub Environment med protection rules for deploy-jobben
+  - **Begrunnelse:** Bruker ønsker ikke å gjennomføre denne.

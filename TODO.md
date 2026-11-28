@@ -46,11 +46,12 @@
 - [ ] **`tests/csp-check.spec.ts` bruker `networkidle`** — *ingen plan ennå*
   - Bytt til deterministisk venting som i `accessibility.spec.ts` (`domcontentloaded` + eksplisitte betingelser). Lav prioritet: testen har aldri flaket, besøker ikke `/admin`, og er `testIgnore`-t i `playwright.config.ts` (kjøres kun eksplisitt)
 
-- [ ] **Helhetlig sikkerhetsgjennomgang** ([plan](docs/plans/2026-05-14-helhetlig-sikkerhetsgjennomgang.md))
+- [ ] **Helhetlig sikkerhetsgjennomgang** ([plan](docs/plans/2026-10-23-sikkerhetsgjennomgang.md)) ([spec](docs/designs/2026-10-23-sikkerhetsgjennomgang.md))
   - Streng gjennomgang av hele prosjektet: kode, infrastruktur, deploy-pipeline og tredjepartsintegrasjoner
-  - Dekker: GitHub (secrets, Actions, permissions), AWS (IAM, S3, Lambda, CloudFront, DynamoDB, SES), Google (OAuth, Sheets/Drive API-nøkler, scopes), og hvordan alt er skrudd sammen
+  - Dekker: GitHub (secrets, Actions, permissions), AWS (IAM, S3, Lambda, CloudFront, DynamoDB, SES), Google (OAuth, Sheets/Drive API-nøkler, scopes), domene/DNS/e-post, og hvordan alt er skrudd sammen
   - Vurder angrepsflater, least-privilege, secret rotation, logging/audit trail og potensielle svakheter i hele kjeden
-  - Diskuter funn med bruker etter hvert domene — ingen tiltak uten godkjenning
+  - Samlet presentasjon av funn etter alle domener (kritiske meldes straks) — ingen tiltak uten godkjenning
+  - Spec og plan fra 2026-10-23 erstatter planen fra 2026-05-14. Gjennomgangen er ikke startet, og planen må sjekkes mot dagens kode før start
 
 - [ ] **i18n — mulighetsstudie** — *ingen plan ennå*
   - Er det mulig og gjennomførbart å legge til flerspråklig støtte på siden?
@@ -83,13 +84,6 @@
   - Route 53 avvist: hosted zone koster ~0,50 USD/mnd, og kravet var gratis
   - Ingen hast — verdien er læring og ryddighet, ikke brukergevinst
   - Et fremtidig distribusjonsscript (f.eks. `setup-cloudfront-distribution.mjs`) må også sette `HttpVersion: http2and3`, ellers slår det av HTTP/3 igjen
-
-- [ ] **Dev-Test-Prod miljø oppsett** ([plan](docs/plans/2026-02-27-dev-test-prod.md))
-    - Deployment-kontroll: push til main → test, manuell dispatch → prod, Google Drive-oppdatering → prod
-    - Legg til `workflow_dispatch` input i deploy.yml for å velge miljø (test/prod/both)
-    - `repository_dispatch` alltid til prod, push til main alltid til test
-    - Samme Google Sheet/Drive for alle miljøer — ingen dataduplisering
-    - Opprett GitHub Environment (f.eks. `production`) med protection rules for deploy-jobben — begrenser hvem/hva som kan trigge deploy og sikrer at secrets kun er tilgjengelige i riktig miljø
 
 - [ ] **CI: tidlig lockfile-gate for Dependabot-PR-er** — *ingen plan ennå*
   - Dependabot-lockfiler blir aldri `npm ci`-validert før PR-en åpnes. Er lockfilen ugyldig, ryker `unit-tests`, `lint`, `type-check` og `e2e-tests` samtidig på samme steg — fire røde jobber som skjuler at årsaken er én
