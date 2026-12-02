@@ -3,6 +3,11 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Meldinger uten sluttdato skal vises** ([plan](docs/plans/archive/2026-12-02-meldinger-uten-sluttdato.md))
+  - **Problem:** kokevarselet 2026-12-02 ble lagret uten sluttdato og ble aldri vist, verken i banneret eller i meldingsboksen på forsiden. `z.coerce.date()` gjorde tom sluttdato (YAML `null`) om til 1970-01-01, og klienten regnet meldingen som utløpt. Admin viste den derimot som «Uendelig».
+  - **Tiltak:** `endDate` er valgfri i skjemaet (`emptyToUndefined` i `src/scripts/optional-date.js`), API-et sender `endDate: null`, og `messageClient.js` tolker manglende sluttdato som ingen øvre grense og ugyldige datoer som inaktive. Arkitekturdokumentet er oppdatert.
+  - **Utenfor omfang (fra review):** `startDate` bruker fortsatt `z.coerce.date()`. Admin forhåndsutfyller dagens dato, så risikoen er lav.
+
 - [x] **Fjern minimatch-overriden (#551)** ([plan](docs/plans/archive/2026-11-28-fjern-minimatch-override.md))
   - **Problem:** issue #551 (`override-watch`). Overriden `minimatch: ^11.0.1` (GHSA-g3hv-75wg-m249) var overflødig etter Dependabot-bumpen 2026-11-28 til `typescript-eslint` 8.73.0, siden ingen pakke krevde `^10` lenger. Den låste også minimatch på 11.0.2, under eslints eget krav `^11.0.5`. Det ventede 8.74.0 var ikke nødvendig.
   - **Tiltak:** `overrides.minimatch` er fjernet. Lockfila gir minimatch 11.0.9 (utgitt 2026-11-16, utenfor cooldown) og `@isaacs/nonrecursive-glob-match` 1.1.0. Jobben `minimatch-override` er slettet fra `blocked-upgrades-watch.yml`. Commiten har `Closes #551`.
