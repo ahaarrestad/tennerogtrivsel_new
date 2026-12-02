@@ -18,6 +18,7 @@ vi.mock('astro:content', () => {
         array: vi.fn(),
         union: vi.fn(),
         optional: vi.fn(),
+        preprocess: vi.fn(),
         default: vi.fn(),
         describe: vi.fn(),
         coerce: { date: vi.fn() },

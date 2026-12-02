@@ -2,6 +2,7 @@ import {defineCollection, z} from 'astro:content';
 import { glob } from 'astro/loaders';
 import fs from 'fs';
 import path from 'path';
+import { emptyToUndefined } from './scripts/optional-date.js';
 
 const innstillinger = defineCollection({
     loader: async () => {
@@ -50,7 +51,7 @@ const meldinger = defineCollection({
     schema: z.object({
         title: z.string(),
         startDate: z.coerce.date(),
-        endDate: z.coerce.date(),
+        endDate: z.preprocess(emptyToUndefined, z.coerce.date().optional()),
     }),
 });
 

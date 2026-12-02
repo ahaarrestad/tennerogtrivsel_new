@@ -14,6 +14,9 @@
 
 ## Pågående
 
+- [ ] **Meldinger uten sluttdato skal vises** ([plan](docs/plans/2026-12-02-meldinger-uten-sluttdato.md))
+  - Kokevarselet 2026-12-02 ble lagret uten sluttdato og ble aldri vist: `z.coerce.date()` gjorde tom dato om til 1970
+
 - [ ] **Sikkerhetshardening — supply-chain & defense-in-depth** ([plan](docs/plans/2026-04-28-sikkerhetshardening.md))
   - Task 1, 2, 4–9, 11, 12 er fullført. Gjenstående tasks:
   - **Task 3:** Begrens `MY_GITHUB_PAT` blast-radius — migrer til fine-grained PAT eller GitHub App *(utsatt)*
