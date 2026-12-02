@@ -172,6 +172,42 @@ describe('messageClient.js', () => {
         expect(result).toBeNull();
     });
 
+    it.each([
+        ['null', null],
+        ['tom streng', ''],
+        ['mangler', undefined],
+    ])('melding uten sluttdato (%s) er aktiv fra startdatoen', async (_navn, endDate) => {
+        mockFetch.mockResolvedValue({
+            ok: true,
+            json: () => Promise.resolve([{ title: 'Kokevarsel', content: 'Tekst', startDate: '2026-02-15', endDate }])
+        });
+
+        const result = await getActiveMessage();
+
+        expect(result?.title).toBe('Kokevarsel');
+    });
+
+    it('melding uten sluttdato er ikke aktiv før startdatoen', async () => {
+        mockFetch.mockResolvedValue({
+            ok: true,
+            json: () => Promise.resolve([{ title: 'Senere', content: 'x', startDate: '2026-02-16', endDate: null }])
+        });
+
+        expect(await getActiveMessage()).toBeNull();
+    });
+
+    it.each([
+        ['ugyldig startdato', { startDate: 'tull', endDate: '2026-12-31' }],
+        ['ugyldig sluttdato', { startDate: '2026-01-01', endDate: 'tull' }],
+    ])('%s gir ingen aktiv melding', async (_navn, datoer) => {
+        mockFetch.mockResolvedValue({
+            ok: true,
+            json: () => Promise.resolve([{ title: 'Feil', content: 'x', ...datoer }])
+        });
+
+        expect(await getActiveMessage()).toBeNull();
+    });
+
     it('skal håndtere nettverksfeil (exception)', async () => {
         mockFetch.mockRejectedValue(new Error('Network error'));
 

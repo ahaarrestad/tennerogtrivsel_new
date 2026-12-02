@@ -24,7 +24,7 @@ export const GET = async () => {
                 return {
                     title: m.data.title,
                     startDate: m.data.startDate,
-                    endDate: m.data.endDate,
+                    endDate: m.data.endDate ?? null,
                     content: cleanBody
                 };
             });

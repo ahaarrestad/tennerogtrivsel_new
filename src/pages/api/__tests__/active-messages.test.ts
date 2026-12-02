@@ -193,4 +193,14 @@ Some data here
         expect(json[0]).toHaveProperty('startDate');
         expect(json[0]).toHaveProperty('endDate');
     });
+
+    it('sender endDate: null når meldingen mangler sluttdato', async () => {
+        getCollectionMock.mockResolvedValueOnce([
+            { slug: 'kokevarsel', data: { title: 'Kokevarsel', startDate: new Date('2026-12-02') }, body: 'Tekst' },
+        ]);
+
+        const json = await (await GET()).json();
+
+        expect(json[0].endDate).toBeNull();
+    });
 });
