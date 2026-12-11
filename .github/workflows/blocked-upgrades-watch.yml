@@ -295,7 +295,9 @@ jobs:
           \`package.json\` overstyrer til \`^8.1.0\` pga. GHSA-2xp8-p559-r942,
           GHSA-4x64-245j-54h4 og GHSA-9j36-46c5-8qff.
 
-          1. Dekker kravet ≥ 8.1.0: fjern overriden, kjør \`npm install\` og porten.
+          1. Er kravet \`^8.1.0\` eller bredere \`^8\`: fjern overriden og kjør \`npm install\`.
+             Sjekk at \`npm ls css-what --all\` ikke viser 7.x — svgos \`css-select\` kan
+             fortsatt kreve \`^7\`. Kjør så porten.
           2. Er kravet ^9 eller nyere: overriden holder pakken tilbake — fjern den.
           3. Slett jobben \`css-what-override\` i
              \`.github/workflows/blocked-upgrades-watch.yml\`.
