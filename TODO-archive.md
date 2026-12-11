@@ -3,6 +3,10 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Sikkerhetsfunn i `css-what@7.0.0` (#565)** ([plan](docs/plans/archive/2026-12-11-css-what-override.md)) — *fra helsesjekk 2026-12-11*
+  - **Problem:** tre middels funn (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff) i `css-what@7.0.0` via `astro` → `svgo@4.1.0`. Selvhelingen kom ikke til, fordi nyeste svgo fortsatt krever `^7.0.0`. Pakken kjører bare ved build, på våre egne SVG-er.
+  - **Tiltak:** override `"css-what": "^8.1.0"` i `package.json` og ny vaktjobb `css-what-override` i `blocked-upgrades-watch.yml`. Det er verifisert at svgo tolker selektorer med 8.1.0, og at `require()` fungerer under Node 26.
+
 - [x] **Meldinger uten sluttdato skal vises** ([plan](docs/plans/archive/2026-12-02-meldinger-uten-sluttdato.md))
   - **Problem:** kokevarselet 2026-12-02 ble lagret uten sluttdato og ble aldri vist, verken i banneret eller i meldingsboksen på forsiden. `z.coerce.date()` gjorde tom sluttdato (YAML `null`) om til 1970-01-01, og klienten regnet meldingen som utløpt. Admin viste den derimot som «Uendelig».
   - **Tiltak:** `endDate` er valgfri i skjemaet (`emptyToUndefined` i `src/scripts/optional-date.js`), API-et sender `endDate: null`, og `messageClient.js` tolker manglende sluttdato som ingen øvre grense og ugyldige datoer som inaktive. Arkitekturdokumentet er oppdatert.

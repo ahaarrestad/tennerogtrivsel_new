@@ -224,3 +224,79 @@ jobs:
           3. Slett jobben \`postcss-selector-parser-override\` i
              \`.github/workflows/blocked-upgrades-watch.yml\`.
           EOF
+
+  css-what-override:
+    name: Trengs css-what-overriden fortsatt?
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # svgo 4.1.0 (via astro) krever css-what ^7.0.0, men fiksene for
+      # GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4 og GHSA-9j36-46c5-8qff kom først i
+      # 8.1.0. package.json overstyrer derfor til ^8.1.0. Endrer svgo kravet sitt,
+      # skal overriden vurderes: ^8.1.0 eller nyere gjør den overflødig.
+      - name: Har svgo endret kravet sitt?
+        id: probe
+        run: |
+          set -e
+          if ! jq -e '.overrides["css-what"]' package.json >/dev/null; then
+            echo "::notice::Overriden er borte fra package.json — denne jobben kan slettes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Tom eller manglende verdi betyr at registeret svarte rart — feil høyt i
+          # stedet for å rapportere «uendret».
+          KRAV=$(npm view svgo@latest dependencies.css-what)
+          VERSJON=$(npm view svgo@latest version)
+          if [ -z "$KRAV" ] || [ -z "$VERSJON" ]; then
+            echo "::error::Fikk ikke lest svgos krav fra registeret."
+            exit 1
+          fi
+          echo "svgo $VERSJON krever css-what $KRAV"
+          if [ "$KRAV" = "^7.0.0" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "krav=$KRAV" >> "$GITHUB_OUTPUT"
+            echo "versjon=$VERSJON" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Åpne issue om at overriden bør vurderes
+        if: steps.probe.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KRAV: ${{ steps.probe.outputs.krav }}
+          VERSJON: ${{ steps.probe.outputs.versjon }}
+        run: |
+          set -e
+          gh label create override-watch \
+            --description "Watchdog: en npm-override bør vurderes" \
+            --color 0e8a16 --force
+          TITTEL="css-what-overriden bør vurderes"
+          # Sjekk på tittel, ikke bare etikett: andre override-jobber deler etiketten.
+          AAPNE=$(gh issue list --label override-watch --state open --search "\"$TITTEL\" in:title" --json number --jq 'length')
+          if [ "$AAPNE" != "0" ]; then
+            echo "Åpen issue finnes allerede — gjør ingenting."
+            exit 0
+          fi
+          gh issue create \
+            --label override-watch \
+            --title "$TITTEL" \
+            --body-file - <<EOF
+          \`svgo@${VERSJON}\` krever nå \`css-what ${KRAV}\` (var \`^7.0.0\`).
+          \`package.json\` overstyrer til \`^8.1.0\` pga. GHSA-2xp8-p559-r942,
+          GHSA-4x64-245j-54h4 og GHSA-9j36-46c5-8qff.
+
+          1. Dekker kravet ≥ 8.1.0: fjern overriden, kjør \`npm install\` og porten.
+          2. Er kravet ^9 eller nyere: overriden holder pakken tilbake — fjern den.
+          3. Slett jobben \`css-what-override\` i
+             \`.github/workflows/blocked-upgrades-watch.yml\`.
+          EOF
