@@ -3,6 +3,10 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Vurder superpowers-pluginen og prosessvekten** ([plan](docs/plans/archive/2026-12-15-prosessvekt.md)) ([spec](docs/designs/archive/2026-12-15-prosessvekt.md)) — *fra artikkel 2026-12-15*
+  - **Problem:** Randal Olson (2026-12-12) fant at superpowers-pluginen ga sterke modeller *færre* løste oppgaver og 2–3× kostnad. Poenget hans er at skills skal si *hva*, ikke *hvordan*. Hos oss injiserte pluginen `using-superpowers` i hver økt, og tre av våre egne skills var generiske stegoppskrifter.
+  - **Tiltak:** superpowers slått av kun i dette prosjektet (`--scope local`, gitignorert). `deps`, `security-audit` og `ux-review` er skrevet om til formål, prosjektkontekst, kriterier for en god rapport og format. `start-oppgave`/`gjenoppta` bruker `EnterWorktree` + `npm ci` + `setup-worktree.sh` direkte og lager proporsjonale spec/plan. Totalt 538 → ca. 300 linjer. Reviewen fant at CSP-testkommandoen aldri har kunnet kjøres (`testIgnore`), og det er nå dokumentert i skillen og i `sikkerhet.md`. Røyktest av alle tre skills ga prosjektbevisste rapporter. commit, quality-gate, review-loop og helsesjekk er bevisst uendret. Evaluering ligger i Backlog (tidligst 2027-01-12).
+
 - [x] **Oppgrader Node til v26.15.0 (sikkerhetsutgivelse, #571)** ([plan](docs/plans/archive/2026-12-15-node-26-15.md)) — *fra helsesjekk 2026-12-15*
   - **Problem:** `.nvmrc` var låst på 26.13.1, mens 26.15.0 (2026-12-07) er en sikkerhetsutgivelse i samme LTS-linje (Lithium). `node-version-watch.yml` åpnet #571.
   - **Tiltak:** `.nvmrc` → `26.15.0`. Det er eneste låste sted (CI leser den via `node-version-file`), og `engines.node` dekket allerede versjonen, så verken `package.json` eller lockfila ble endret. Full kvalitetsport kjørt på 26.15.0.

@@ -14,12 +14,6 @@
 
 ## Pågående
 
-- [ ] **Vurder superpowers-pluginen og prosessvekten** ([plan](docs/plans/2026-12-15-prosessvekt.md)) ([spec](docs/designs/2026-12-15-prosessvekt.md)) — *fra artikkel 2026-12-15*
-  - Kilde: Randal Olson, «The Superpowers plugin is probably making your AI coding agent worse» (randalolson.com, 2026-12-12). 42 SWE-oppgaver i Codex: de to sterkeste modellene løste *færre* med pluginen (65,5 → 54,8 % og 56,0 → 53,6 %), den svakeste flere (27,4 → 34,5 %). Median kjøretid og kostnad økte for alle tre (×2,9 for den sterkeste). Lite utvalg, ingen signifikanstest, Codex-modeller — ikke Claude
-  - Forfatterens poeng: instruksjoner bør si *hva* som skal oppnås og hva «godt» er, ikke *hvordan*. Test skills på nytt ved modellbytte
-  - Hos oss er mesteparten av prosessen prosjektets egen (todo, commit, review-loop, quality-gate), ikke superpowers. Superpowers brukes lett: brainstorming ved nye design, TDD uten rødfase, executing-plans inline. Det tyngste «hvordan»-leddet er SessionStart-injeksjonen av `using-superpowers` («1 % sjanse → MÅ invokere skill»)
-  - Vurder: (1) slå av pluginen/SessionStart-hooken en periode og sammenlign på noen vanlige oppgaver (tid, tokens, funn i review), (2) skriv om egne skills mot mål og akseptansekriterier der de i dag er stegoppskrifter, (3) behold de uavhengige reviewene og kvalitetsporten — de er utfallssjekker, ikke prosess, og har fanget reelle feil (f.eks. css-select-funnet i #565)
-
 - [ ] **Sikkerhetshardening — supply-chain & defense-in-depth** ([plan](docs/plans/2026-04-28-sikkerhetshardening.md))
   - Task 1, 2, 4–9, 11, 12 er fullført. Gjenstående tasks:
   - **Task 3:** Begrens `MY_GITHUB_PAT` blast-radius — migrer til fine-grained PAT eller GitHub App *(utsatt)*
