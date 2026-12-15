@@ -1,6 +1,6 @@
 # Plan: Lettere prosess — superpowers av, mål framfor oppskrift
 
-Spec: [docs/designs/2026-12-15-prosessvekt.md](../designs/2026-12-15-prosessvekt.md)
+Spec: [docs/designs/archive/2026-12-15-prosessvekt.md](../../designs/archive/2026-12-15-prosessvekt.md)
 
 ## Mål og avgrensninger
 
