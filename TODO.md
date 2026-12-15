@@ -14,6 +14,9 @@
 
 ## Pågående
 
+- [ ] **Oppgrader Node til v26.15.0 (sikkerhetsutgivelse)** ([plan](docs/plans/2026-12-15-node-26-15.md)) — *fra helsesjekk 2026-12-15*
+  - Issue [#571](https://github.com/ahaarrestad/tennerogtrivsel_new/issues/571) (node-security-watch): `.nvmrc` er låst på 26.13.1, men 26.15.0 er en sikkerhetsutgivelse i samme major
+
 - [ ] **Sikkerhetshardening — supply-chain & defense-in-depth** ([plan](docs/plans/2026-04-28-sikkerhetshardening.md))
   - Task 1, 2, 4–9, 11, 12 er fullført. Gjenstående tasks:
   - **Task 3:** Begrens `MY_GITHUB_PAT` blast-radius — migrer til fine-grained PAT eller GitHub App *(utsatt)*
