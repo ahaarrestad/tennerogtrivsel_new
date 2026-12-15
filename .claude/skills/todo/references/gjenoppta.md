@@ -14,7 +14,8 @@ forrige økt er på plass.
    git branch --show-current
    ```
 2. Står du i hovedrepoet: entre oppgavens worktree med `EnterWorktree (path: <sti fra git
-   worktree list>)`. Finnes det ikke, opprett et nytt med `EnterWorktree`, og kjør `npm ci` og
+   worktree list>)`. Finnes branchen uten worktree, legg det til med
+   `git worktree add .claude/worktrees/<navn> <branch>` og entre det. Finnes ingen av delene, opprett et nytt med `EnterWorktree`, og kjør `npm ci` og
    `bash scripts/setup-worktree.sh`.
 3. Bekreft hvilken branch/worktree som er aktiv, og at den tilhører oppgaven, før arbeidet
    begynner.

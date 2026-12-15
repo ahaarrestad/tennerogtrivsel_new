@@ -25,24 +25,34 @@ Det viktigste:
 - **Forventet og OK:** OAuth-klient-ID-en i klientkoden.
 - **Headere:** sannhetskilden er `src/utils/security-headers.ts`. Middleware (`src/middleware.ts`)
   setter dem bare i lokal dev. I test og prod kommer de fra en CloudFront Response Headers Policy.
-  Prod oppdateres av CI, test manuelt. Et avvik mellom `security-headers.ts` og CloudFront er et funn.
+  Bare CSP-strengen i prod oppdateres av CI ved deploy (`scripts/update-cloudfront-csp.mjs`). Øvrige
+  headere, og alt i test, oppdateres manuelt med `scripts/setup-response-headers-policy.mjs`. Du kan
+  ikke lese CloudFront selv: sammenlign `security-headers.ts` med setup-skriptet, og rapporter avvik
+  der som et funn.
+- **CSP-unntakene er begrunnet** i kommentarene i `security-headers.ts` (f.eks. `blob:` i
+  `connect-src`, Drive-domener i `img-src`). Ikke foreslå å fjerne dem uten å ha lest begrunnelsen.
 - **CSP bruker hasher uten `'unsafe-hashes'`,** så inline event-handlere blokkeres stille i prod.
   DOMPurify fjerner dem også. Event-lyttere må derfor festes programmatisk etter `innerHTML`.
 - **innerHTML-regelen:** interpolert `innerHTML`/`outerHTML` krever `DOMPurify.sanitize()`,
   `escapeHtml()` eller en `// safe: <begrunnelse>`-kommentar. ESLint-regelen
   `local/no-unsafe-inner-html` håndhever dette bare i `src/scripts/`. Kjente begrensninger står i
   security-guide.
-- **Build-pipelinen** (`sync-data.js`) henter CMS-innhold fra Sheets/Drive ved build. Det innholdet
+- **Build-pipelinen** (`src/scripts/sync-data.js`) henter CMS-innhold fra Sheets/Drive ved build. Det innholdet
   er ikke tillitsverdig: det kan nå `set:html`, markdown-rendering og URL-er (`javascript:`).
 - **Hemmeligheter** ligger i `.env` (gitignorert) og i GitHub Secrets. `MY_GITHUB_PAT` har kjent
   stor blast-radius (utsatt oppgave i TODO.md).
-- **Ingen IP-logging** av besøkende. Logging som tar med `c-ip` eller lignende, er et funn.
+- **Ingen IP-logging** av besøkende. Logging som tar med `c-ip` eller lignende, er et funn. Lambdaens
+  rate limit nøkler på IP i DynamoDB med vilje (se `docs/architecture/aws-infrastruktur.md`); det er
+  ikke logging.
 - **Kontaktskjemaet** er en Lambda (`lambda/kontakt-form-handler/`) med egne avhengigheter.
 
 **Verktøy:**
 - `npm audit` (rot og Lambda)
-- CSP-testen: `bash .claude/skills/_shared/run-e2e.sh csp-check --project=chromium`.
-  `astro dev` backgrounder seg selv under en agent, og skriptet håndterer det.
+- E2E under `dev:secure` (CSP aktiv): `bash .claude/skills/_shared/run-e2e.sh`. `astro dev`
+  backgrounder seg selv under en agent, og skriptet håndterer det.
+- `tests/csp-check.spec.ts` er ekskludert med `testIgnore` i `playwright.config.ts` og finner
+  ingen tester via CLI. Ikke rapporter det som et CSP-brudd; nevn at den manuelle sjekken ikke er
+  kjørt.
 
 ## Et godt funn
 

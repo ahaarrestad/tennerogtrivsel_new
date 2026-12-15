@@ -178,7 +178,7 @@ npm run build:ci && npm run generate-csp-hashes
 
 `astro preview` kjører ikke middleware (statisk eksport). E2E-tester via Playwright (`npm run preview`) ser derfor ikke security-headerne. Dekning er istedet:
 - Unit-tester på `src/middleware.ts` verifiserer at riktige verdier settes
-- `tests/csp-check.spec.ts` (kun manuell `npx playwright test csp-check --project=chromium` i dev-modus) fanger CSP-violations i konsoll
+- `tests/csp-check.spec.ts` fanger CSP-violations i konsoll. Den er ekskludert med `testIgnore` i `playwright.config.ts`, så den må fjernes midlertidig derfra før `npx playwright test csp-check --project=chromium` (mot `dev:secure`) finner den
 - Curl-verifisering mot test/prod-distribusjon er den ekte E2E-sjekken
 
 ## CloudFront tile-proxy (GDPR)
