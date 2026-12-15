@@ -48,8 +48,9 @@ Det viktigste:
 
 **Verktøy:**
 - `npm audit` (rot og Lambda)
-- E2E under `dev:secure` (CSP aktiv): `bash .claude/skills/_shared/run-e2e.sh`. `astro dev`
-  backgrounder seg selv under en agent, og skriptet håndterer det.
+- E2E under `dev:secure` (CSP aktiv):
+  `bash .claude/skills/_shared/run-e2e.sh --project=chromium`. `astro dev` backgrounder seg selv
+  under en agent, og skriptet håndterer det.
 - `tests/csp-check.spec.ts` er ekskludert med `testIgnore` i `playwright.config.ts` og finner
   ingen tester via CLI. Ikke rapporter det som et CSP-brudd; nevn at den manuelle sjekken ikke er
   kjørt.
