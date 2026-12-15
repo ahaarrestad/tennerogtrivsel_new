@@ -15,7 +15,8 @@ Spec svarer på *hva/hvorfor*, plan på *hvordan*. Størrelsen skal stå i forho
 - **Oppgaver med reelle designvalg eller flere deler:** egen spec i
   `docs/designs/YYYY-MM-DD-<topic>.md` og plan i `docs/plans/YYYY-MM-DD-<topic>.md`.
 
-Har oppgaven allerede spec/plan (lenke i TODO.md), les og oppsummer dem i stedet. Er behov
+Har oppgaven allerede spec/plan (lenke i TODO.md), les dem, sjekk dem mot punktene under, og
+oppsummer. Er behov
 eller krav uklare, avklar med brukeren før du skriver.
 
 **Ferdig når** dokumentet/-ene dekker dette — sjekk punktene før du presenterer, og fyll hull nå:
@@ -29,7 +30,8 @@ eller krav uklare, avklar med brukeren før du skriver.
 - Kjente risikoer
 - Ingen åpne spørsmål som blokkerer
 
-Lenk planen (og ev. spec) fra oppgaven i TODO.md. Presenter kort, og vent på eksplisitt
+Lenken til planen (og ev. spec) i TODO.md legges inn i worktreet (Fase 2), ikke i hovedtreet —
+en skitten `TODO.md` stopper `git pull --rebase`. Presenter kort, og vent på eksplisitt
 godkjenning («ok», «kjør», «ja» el.l.). Ikke anta stilltiende samtykke. Ved tilbakemelding:
 juster og presenter på nytt.
 
@@ -46,10 +48,11 @@ juster og presenter på nytt.
 2. Opprett worktree med `EnterWorktree`, og gjør det klart til bruk:
    ```bash
    npm ci
-   bash scripts/setup-worktree.sh   # gitignorerte filer: innhold, bilder, .env
+   bash scripts/setup-worktree.sh
    ```
-   Spec/plan skrevet i hovedtreet før dette er ucommittet og følger ikke med. Flytt dem inn.
-3. Flytt oppgaven fra **Backlog** til **Pågående** i TODO.md, og si hvilken branch/worktree som
+   Setup-skriptet kopierer gitignorerte filer (innhold, bilder, `.env`). Spec/plan skrevet i
+   hovedtreet før dette er ucommittet og følger ikke med: flytt dem inn.
+3. Flytt oppgaven fra **Backlog** til **Pågående** i TODO.md med lenke til plan/spec, og si hvilken branch/worktree som
    brukes.
 
 ## Fase 3: Implementasjon
@@ -61,7 +64,8 @@ retning.
 
 1. Commit i worktreet med `/commit` **uten push**. Review-loop reviewer commits, ikke
    uncommittede endringer.
-2. Kjør `review-loop` til den rapporterer `REVIEW_LOOP: CLEAN`.
+2. Kjør `review-loop`. Den looper selv (maks 3 runder). Ender den ikke med `REVIEW_LOOP: CLEAN`,
+   ta de gjenstående funnene med brukeren.
 
 ## Fase 5: Arkiver — før `/commit`
 

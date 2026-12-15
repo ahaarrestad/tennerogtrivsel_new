@@ -15,16 +15,19 @@ egen oppgave.
 
 - **To pakketrær:** rot (`package.json`, Astro-siden) og `lambda/kontakt-form-handler/`
   (AWS SDK, egen Dependabot-gruppe, kjøres i Lambda). Vurder dem hver for seg.
-- **Build-tid vs. klient:** `sync-data.js`, `scripts/` og `astro.config.mjs` kjører bare ved build.
-  Pakker som bare brukes der, hører hjemme i `devDependencies`. Det som importeres fra
-  `src/scripts/` og havner i nettleserbunten, skal i `dependencies`. `@types/*` hører alltid til
-  `devDependencies`.
+- **Build-tid vs. klient:** `src/scripts/sync-data.js` (og andre Node-skript i `src/scripts/` som
+  ikke havner i klientbunten), `scripts/` og `astro.config.mjs` kjører bare ved build. Pakker som
+  bare brukes der, *kan* ligge i `devDependencies`, men på en statisk side gir flytting liten
+  gevinst. Rapporter det bare der det har praktisk betydning (f.eks. i Lambdaen). `@types/*` hører
+  alltid til `devDependencies`.
 - **Overrides er bevisste.** Hver override i `package.json` finnes av en grunn, ofte en
   sikkerhetsfiks som oppstrøms ikke har tatt inn ennå. Noen har en vaktjobb i
   `.github/workflows/blocked-upgrades-watch.yml` som varsler når de kan fjernes. Se
   `docs/plans/archive/` for begrunnelsen før du foreslår å fjerne en.
-- **Dependabot har cooldown** (7 dager, 30 for major) i `.github/dependabot.yml`. En utdatert pakke
-  kan bare være innenfor cooldown, og er da ikke et funn.
+- **Dependabot har cooldown** (3 dager patch, 7 minor, 30 major) i `.github/dependabot.yml`. En
+  utdatert pakke kan bare være innenfor cooldown, og er da ikke et funn.
+- **`typescript@7` er bevisst blokkert** (`ignore` i `dependabot.yml`, vaktjobb i
+  `blocked-upgrades-watch.yml`). Ikke anbefal oppgraderingen før vaktjobben melder klar.
 - **`npm ci` som feiler med «Missing from lock file»** på optional plattformpakker skyldes
   upubliserte pakker oppstrøms, ikke vår lockfil. Fiksen er en målrettet `npm update <pakke>`.
 - **Google-pakker og `sharp`:** oppgraderinger må verifiseres med ekte `npm run sync` + build, ikke
