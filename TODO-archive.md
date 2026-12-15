@@ -3,6 +3,10 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Oppgrader Node til v26.15.0 (sikkerhetsutgivelse, #571)** ([plan](docs/plans/archive/2026-12-15-node-26-15.md)) — *fra helsesjekk 2026-12-15*
+  - **Problem:** `.nvmrc` var låst på 26.13.1, mens 26.15.0 (2026-12-07) er en sikkerhetsutgivelse i samme LTS-linje (Lithium). `node-version-watch.yml` åpnet #571.
+  - **Tiltak:** `.nvmrc` → `26.15.0`. Det er eneste låste sted (CI leser den via `node-version-file`), og `engines.node` dekket allerede versjonen, så verken `package.json` eller lockfila ble endret. Full kvalitetsport kjørt på 26.15.0.
+
 - [x] **Sikkerhetsfunn i `css-what@7.0.0` (#565)** ([plan](docs/plans/archive/2026-12-11-css-what-override.md)) — *fra helsesjekk 2026-12-11*
   - **Problem:** tre middels funn (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff) i `css-what@7.0.0` via `astro` → `svgo@4.1.0`. Selvhelingen kom ikke til, fordi nyeste svgo fortsatt krever `^7.0.0`. Pakken kjører bare ved build, på våre egne SVG-er.
   - **Tiltak:** override `"css-what": "^8.1.0"` i `package.json` og ny vaktjobb `css-what-override` i `blocked-upgrades-watch.yml`. Det er verifisert at svgo tolker selektorer med 8.1.0, og at `require()` fungerer under Node 26.
