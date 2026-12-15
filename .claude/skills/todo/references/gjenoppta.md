@@ -3,19 +3,18 @@
 > Denne fila lastes av `todo`-skillen når brukeren vil **fortsette på en oppgave som
 > allerede er i Pågående** (fra en tidligere sesjon).
 
-**Første steg — verifiser, ikke anta:**
+**Mål:** arbeidet fortsetter i oppgavens eget worktree, og økten er entret med `EnterWorktree`,
+slik at `ExitWorktree (keep)` i `/commit` 5c virker. Verifiser — anta aldri at oppsettet fra
+forrige økt er på plass.
 
-1. Kjør worktree-sjekk for å bekrefte at arbeidet skjer på riktig sted:
+1. Finn ut hvor du står:
    ```bash
-   git rev-parse --path-format=absolute --git-dir --git-common-dir
+   git rev-parse --path-format=absolute --git-dir --git-common-dir   # ulike stier = i et worktree
    git worktree list
    git branch --show-current
    ```
-   - **Ulike stier** (vi står allerede i et worktree): fortsett til steg 3.
-   - **Like stier** (hovedrepoet): gå til steg 2.
-2. Entre oppgavens eksisterende worktree med `EnterWorktree (path: <sti fra git worktree list>)`
-   — da virker `ExitWorktree (keep)` i `/commit` 5c senere. Finnes det ikke: opprett nytt via
-   `superpowers:using-git-worktrees`.
-3. Bekreft hvilken branch/worktree som er aktiv, og at den tilhører oppgaven, før arbeidet begynner
-
-**Aldri anta at worktree-oppsettet fra forrige sesjon er på plass — verifiser alltid.**
+2. Står du i hovedrepoet: entre oppgavens worktree med `EnterWorktree (path: <sti fra git
+   worktree list>)`. Finnes det ikke, opprett et nytt med `EnterWorktree`, og kjør `npm ci` og
+   `bash scripts/setup-worktree.sh`.
+3. Bekreft hvilken branch/worktree som er aktiv, og at den tilhører oppgaven, før arbeidet
+   begynner.
