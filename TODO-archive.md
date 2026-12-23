@@ -3,6 +3,10 @@
 > Arkiv over ferdige oppgaver. Aktive oppgaver finnes i [TODO.md](TODO.md). Forkastede oppgaver finnes i [TODO-abandoned.md](TODO-abandoned.md).
 
 
+- [x] **Sikkerhetsfunn i `domutils@3.2.2` (#578)** ([plan](docs/plans/archive/2026-12-23-css-select-override.md)) — *fra helsesjekk 2026-12-23*
+  - **Problem:** seks funn (to høye, fire middels) i `domutils@3.2.2` via `astro` → `svgo@4.1.0` → `css-select@6`. Verken selvhelingen eller Dependabot kom til, fordi nyeste svgo fortsatt krever `css-select ^6.0.0`. Praktisk risiko var lav: svgo er ikke slått på i Astro-konfigurasjonen vår.
+  - **Tiltak:** override `"css-select": "^7.0.0"` i `package.json` (gir `domutils` 4.1.2) og ny vaktjobb `css-select-override` i `blocked-upgrades-watch.yml`. Override av `domutils` alene ble forkastet, fordi `css-select@6` krasjer mot `domutils@4` med standardadapteren. svgo gir identisk resultat før og etter.
+
 - [x] **Vurder superpowers-pluginen og prosessvekten** ([plan](docs/plans/archive/2026-12-15-prosessvekt.md)) ([spec](docs/designs/archive/2026-12-15-prosessvekt.md)) — *fra artikkel 2026-12-15*
   - **Problem:** Randal Olson (2026-12-12) fant at superpowers-pluginen ga sterke modeller *færre* løste oppgaver og 2–3× kostnad. Poenget hans er at skills skal si *hva*, ikke *hvordan*. Hos oss injiserte pluginen `using-superpowers` i hver økt, og tre av våre egne skills var generiske stegoppskrifter.
   - **Tiltak:** superpowers slått av kun i dette prosjektet (`--scope local`, gitignorert). `deps`, `security-audit` og `ux-review` er skrevet om til formål, prosjektkontekst, kriterier for en god rapport og format. `start-oppgave`/`gjenoppta` bruker `EnterWorktree` + `npm ci` + `setup-worktree.sh` direkte og lager proporsjonale spec/plan. Totalt 538 → ca. 300 linjer. Reviewen fant at CSP-testkommandoen aldri har kunnet kjøres (`testIgnore`), og det er nå dokumentert i skillen og i `sikkerhet.md`. Røyktest av alle tre skills ga prosjektbevisste rapporter. commit, quality-gate, review-loop og helsesjekk er bevisst uendret. Evaluering ligger i Backlog (tidligst 2027-01-12).
