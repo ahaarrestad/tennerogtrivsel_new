@@ -14,6 +14,8 @@
 
 ## Pågående
 
+- [ ] **Sikkerhetsfunn i `domutils@3.2.2` (#578)** ([plan](docs/plans/2026-12-23-css-select-override.md)) — *fra helsesjekk 2026-12-23*
+
 - [ ] **Sikkerhetshardening — supply-chain & defense-in-depth** ([plan](docs/plans/2026-04-28-sikkerhetshardening.md))
   - Task 1, 2, 4–9, 11, 12 er fullført. Gjenstående tasks:
   - **Task 3:** Begrens `MY_GITHUB_PAT` blast-radius — migrer til fine-grained PAT eller GitHub App *(utsatt)*
