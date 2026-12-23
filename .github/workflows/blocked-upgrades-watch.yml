@@ -302,3 +302,81 @@ jobs:
           3. Slett jobben \`css-what-override\` i
              \`.github/workflows/blocked-upgrades-watch.yml\`.
           EOF
+
+  css-select-override:
+    name: Trengs css-select-overriden fortsatt?
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # svgo 4.1.0 (via astro) krever css-select ^6.0.0, som drar inn domutils 3 med seks
+      # sårbarheter (#578, bl.a. GHSA-42h4-gpjh-8xhf og GHSA-67qx-9g9r-35qr). De er
+      # rettet i domutils 4.1.0, som css-select først støtter fra 7.0.0. package.json
+      # overstyrer derfor css-select til ^7.0.0 — ikke domutils direkte, for css-select 6
+      # krasjer mot domutils 4 med standardadapteren. Endrer svgo kravet sitt, skal
+      # overriden vurderes: ^7 gjør den overflødig, og ^8 ville den holdt tilbake.
+      - name: Har svgo endret kravet sitt?
+        id: probe
+        run: |
+          set -e
+          if ! jq -e '.overrides["css-select"]' package.json >/dev/null; then
+            echo "::notice::Overriden er borte fra package.json — denne jobben kan slettes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Tom eller manglende verdi betyr at registeret svarte rart — feil høyt i
+          # stedet for å rapportere «uendret».
+          KRAV=$(npm view svgo@latest dependencies.css-select)
+          VERSJON=$(npm view svgo@latest version)
+          if [ -z "$KRAV" ] || [ -z "$VERSJON" ]; then
+            echo "::error::Fikk ikke lest svgos krav fra registeret."
+            exit 1
+          fi
+          echo "svgo $VERSJON krever css-select $KRAV"
+          if [ "$KRAV" = "^6.0.0" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "krav=$KRAV" >> "$GITHUB_OUTPUT"
+            echo "versjon=$VERSJON" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Åpne issue om at overriden bør vurderes
+        if: steps.probe.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KRAV: ${{ steps.probe.outputs.krav }}
+          VERSJON: ${{ steps.probe.outputs.versjon }}
+        run: |
+          set -e
+          gh label create override-watch \
+            --description "Watchdog: en npm-override bør vurderes" \
+            --color 0e8a16 --force
+          TITTEL="css-select-overriden bør vurderes"
+          # Sjekk på tittel, ikke bare etikett: andre override-jobber deler etiketten.
+          AAPNE=$(gh issue list --label override-watch --state open --search "\"$TITTEL\" in:title" --json number --jq 'length')
+          if [ "$AAPNE" != "0" ]; then
+            echo "Åpen issue finnes allerede — gjør ingenting."
+            exit 0
+          fi
+          gh issue create \
+            --label override-watch \
+            --title "$TITTEL" \
+            --body-file - <<EOF
+          \`svgo@${VERSJON}\` krever nå \`css-select ${KRAV}\` (var \`^6.0.0\`).
+          \`package.json\` overstyrer til \`^7.0.0\` for å få \`domutils\` ≥ 4.1.0 (#578).
+
+          1. Er kravet \`^7\`: fjern overriden og kjør \`npm install\`. Sjekk at
+             \`npm ls domutils --all\` bare viser 4.1.0 eller nyere. Kjør så porten.
+          2. Er kravet ^8 eller nyere: overriden holder pakken tilbake — fjern den.
+          3. Slett jobben \`css-select-override\` i
+             \`.github/workflows/blocked-upgrades-watch.yml\`.
+          EOF
